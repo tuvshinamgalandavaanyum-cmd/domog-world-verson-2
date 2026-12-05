@@ -109,14 +109,25 @@ class ShopView(OwnerView):
         self.back_btn.disabled = menu
         self.page_btn.label = "—" if menu else f"{self.page + 1}/{self.pages}"
         self.buy_btn.disabled = self.selected is None
+
+        # Нэг дэлгэцэнд нэг л dropdown харуулна: эхлээд ангилал,
+        # ангилал сонгосны дараа тухайн бараанууд.
+        if menu:
+            if self.select not in self.children:
+                self.add_item(self.select)
+        elif self.select in self.children:
+            self.remove_item(self.select)
+
         if self.category == "monster":
             if self.sell_btn not in self.children:
                 self.add_item(self.sell_btn)
         elif self.sell_btn in self.children:
             self.remove_item(self.sell_btn)
+
         if self.item_select is not None:
             self.remove_item(self.item_select)
             self.item_select = None
+
         if not menu and self.chunk:
             opts = []
             for it in self.chunk:
@@ -132,7 +143,9 @@ class ShopView(OwnerView):
                         default=(self.selected is not None and self.selected.key == it.key),
                     )
                 )
-            self.item_select = discord.ui.Select(placeholder="Бараа сонгоно уу...", options=opts, row=1)
+            self.item_select = discord.ui.Select(
+                placeholder="Бараа сонгоно уу...", options=opts, row=0
+            )
             self.item_select.callback = self.on_item
             self.add_item(self.item_select)
 
