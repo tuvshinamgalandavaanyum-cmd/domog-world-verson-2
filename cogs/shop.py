@@ -103,6 +103,11 @@ class ShopView(OwnerView):
         self.sell_btn = nav_button("🐲 Монстр зарах", self.on_sell_mon, discord.ButtonStyle.secondary, row=3)
 
     def _sync(self):
+        """View-ийн component-уудыг төлөвөөс нь бүрэн дахин байгуулна.
+
+        Ангилал болон барааны Select-ийг нэг row-д ээлжлэн солих үед
+        хуучин component-ийн View холбоос үлдэхээс сэргийлнэ.
+        """
         menu = self.category is None
         self.prev_btn.disabled = menu or self.page <= 0
         self.next_btn.disabled = menu or self.page >= self.pages - 1
@@ -110,44 +115,38 @@ class ShopView(OwnerView):
         self.page_btn.label = "—" if menu else f"{self.page + 1}/{self.pages}"
         self.buy_btn.disabled = self.selected is None
 
-        # Нэг дэлгэцэнд нэг л dropdown харуулна: эхлээд ангилал,
-        # ангилал сонгосны дараа тухайн бараанууд.
+        # Хуучин component-уудыг үлдээлгүй цэвэрлээд зөв дарааллаар нэмнэ.
+        self.clear_items()
+        self.item_select = None
+
         if menu:
-            if self.select not in self.children:
-                self.add_item(self.select)
-        elif self.select in self.children:
-            self.remove_item(self.select)
-
-        if self.category == "monster":
-            if self.sell_btn not in self.children:
-                self.add_item(self.sell_btn)
-        elif self.sell_btn in self.children:
-            self.remove_item(self.sell_btn)
-
-        if self.item_select is not None:
-            self.remove_item(self.item_select)
-            self.item_select = None
-
-        if not menu and self.chunk:
+            self.add_item(self.select)
+        elif self.chunk:
             opts = []
             for it in self.chunk:
                 if it.kind == "food":
-                    d = f"{stars(it.stars)} · {it.feeds_days:g} хоног · {fmt(it.price)}"
+                    desc = f"{stars(it.stars)} · {it.feeds_days:g} хоног · {fmt(it.price)}"
                 elif it.kind in ("car", "ball"):
-                    d = f"Lv {it.level} · {fmt(it.price)}"
+                    desc = f"Lv {it.level} · {fmt(it.price)}"
                 else:
-                    d = fmt(it.price)
-                opts.append(
-                    discord.SelectOption(
-                        label=it.name[:100], value=it.key, emoji=it.emoji, description=d[:100],
-                        default=(self.selected is not None and self.selected.key == it.key),
-                    )
-                )
+                    desc = fmt(it.price)
+                opts.append(discord.SelectOption(
+                    label=it.name[:100], value=it.key, emoji=it.emoji,
+                    description=desc[:100],
+                    default=(self.selected is not None and self.selected.key == it.key),
+                ))
             self.item_select = discord.ui.Select(
                 placeholder="Бараа сонгоно уу...", options=opts, row=0
             )
             self.item_select.callback = self.on_item
             self.add_item(self.item_select)
+
+        for button in (self.prev_btn, self.page_btn, self.next_btn,
+                       self.back_btn, self.buy_btn):
+            self.add_item(button)
+
+        if self.category == "monster":
+            self.add_item(self.sell_btn)
 
     async def build(self) -> discord.Embed:
         p = self.ctx.clean_prefix
