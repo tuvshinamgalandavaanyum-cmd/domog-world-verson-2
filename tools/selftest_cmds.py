@@ -34,6 +34,13 @@ def collect():
                         aliases = [val(e) for e in k.value.elts]
                 for x in [name] + aliases:
                     reg[str(x).lower()].append(f"{os.path.basename(f)}:{n.name}")
+    # fun.py: эможи командууд ажиллах үед давталтаар бүртгэгддэг (make_emote). Нэр нь жагсаалтын tuple-ийн эхний элемент.
+    fun = ast.parse(open(os.path.join(ROOT, "cogs", "fun.py"), encoding="utf-8").read())
+    for node in fun.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.List):
+            for el in node.value.elts:
+                if isinstance(el, ast.Tuple) and len(el.elts) == 6 and isinstance(val(el.elts[0]), str):
+                    reg[val(el.elts[0]).lower()].append("fun.py:emote")
     return reg
 
 
