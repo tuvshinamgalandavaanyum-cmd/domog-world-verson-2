@@ -67,7 +67,7 @@ check(all(i.stars == 0 and i.feeds_days == 0 and i.strength == 0 for i in I.ITEM
 check(all(type(i.placeable) is bool for i in I.ITEMS.values()), "placeable bool")
 check(all(i.restock_days == 14 for i in I.ITEMS.values() if i.kind == "box" and i.stock is not None), "кейс 14 хоногт сэргэнэ")
 # ---- casino
-check(utils.MAX_BET == 100_000, "дээд бооцоо 100,000", utils.MAX_BET)
+check(utils.MAX_BET == 500_000, "дээд бооцоо 500,000", utils.MAX_BET)
 check(utils.TRANSFER_LIMIT == 1_000_000 and utils.TRANSFER_WINDOW == 7 * 86400, "шилжүүлгийн хязгаар")
 check(balance.auto_heat(0, 0) == 0 and balance.auto_heat(150_000, 0) == 0, "бага ашигт тэнцвэр хэрэггүй")
 check(balance.auto_heat(10**9, 10**9) == balance.MAX_AUTO, "дээд хэмжээ")
