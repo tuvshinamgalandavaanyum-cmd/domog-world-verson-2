@@ -55,6 +55,17 @@ check(I.transfer_value(I.ITEMS[I.JEWELS[-1].key], 2) == I.JEWELS[-1].sell_price 
 check(all(I.transfer_value(b, 5) == 0 for b in I.BALLS), "бөмбөг бэлэгт 0 үнэ цэн")
 check("%" not in I.ITEMS["premium_box"].desc and "Revive" not in I.ITEMS["premium_box"].desc, "premium_box тайлбарт магадлал гарахгүй")
 check("%" not in I.ITEMS["box"].desc and "%" not in I.ITEMS["lucky_box"].desc, "box, lucky_box тайлбарт магадлал гарахгүй")
+# ---- барааны талбарууд: Item-ийг байрлалаар (positional) дуудсан газрууд талбар нэмэхэд эвдэрдэг (v12 дээр restock_days нэмэхэд хоол,
+#      байрлуулах бараа эвдэрч, qshop → Хүнс алдаа өгч байсан)
+check(all(isinstance(f.stars, int) and 1 <= f.stars <= 5 for f in I.FOODS), "хоолны од бүхэл тоо 1-5")
+check(all(isinstance(f.feeds_days, float) and 0 < f.feeds_days <= 7 for f in I.FOODS), "хоолны хоног 0-7")
+check(not [i.key for i in I.ITEMS.values() if "байрлуулна" in i.desc and not i.placeable], "байрлуулна гэсэн бараа placeable")
+check(all(type(i.restock_days) is int and i.restock_days >= 1 for i in I.ITEMS.values()), "restock_days бүхэл тоо")
+check(all(i.slot and i.color.startswith("#") for i in I.ITEMS.values() if i.kind == "clothes"), "хувцасны slot, өнгө")
+check(all(i.level >= 1 for i in I.ITEMS.values() if i.kind == "car"), "машины түвшин")
+check(all(i.stars == 0 and i.feeds_days == 0 and i.strength == 0 for i in I.ITEMS.values() if i.kind != "food"), "хоолноос бусад бараанд од/хоног байхгүй")
+check(all(type(i.placeable) is bool for i in I.ITEMS.values()), "placeable bool")
+check(all(i.restock_days == 14 for i in I.ITEMS.values() if i.kind == "box" and i.stock is not None), "кейс 14 хоногт сэргэнэ")
 # ---- casino
 check(utils.MAX_BET == 100_000, "дээд бооцоо 100,000", utils.MAX_BET)
 check(utils.TRANSFER_LIMIT == 1_000_000 and utils.TRANSFER_WINDOW == 7 * 86400, "шилжүүлгийн хязгаар")

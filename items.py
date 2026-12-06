@@ -20,7 +20,6 @@ class Item:
     emoji: str = "📦"
     desc: str = ""
     stock: int | None = None  # нөөцийн дээд хэмжээ (None = хязгааргүй)
-    restock_days: int = 1  # нөөц хэдэн хоногт нэг шинэчлэгдэх (1 = өдөр бүр)
     placeable: bool = False  # байшинд байрлуулж болох эсэх
     stars: int = 0  # хоол: 1-5 од
     feeds_days: float = 0.0  # хоол: хэдэн хоногийн хоол
@@ -30,6 +29,7 @@ class Item:
     bonus: float = 0.0  # машин: ажлын цалингийн нэмэгдэл (0.05 = 5%)
     style: str = ""  # хувцас: зурах хэв маяг (tee, jeans, cap ...)
     level: int = 0  # машин: 1-99 түвшин
+    restock_days: int = 1  # нөөц хэдэн хоногт нэг шинэчлэгдэх (1 = өдөр бүр). ЭЦЭСТ нь байх ёстой: Item(...)-ийг байрлалаар дуудсан газрууд эвдрэхгүй
 
     @property
     def sell_price(self) -> int:
